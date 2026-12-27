@@ -57,14 +57,14 @@ main:
 	# of loops is deteremined by the 'fib_count' memory location in the data
 	# segment.
 FIB_LOOP:
-	# Set up argument for call to iterative fibonocci
+	# Set up argument for call to iterative fibonacci
 	mv a0, s0
-	jal iterative_fibonocci
+	jal iterative_fibonacci
 	# Save the result into s2
 	mv s2, a0
-	# Set up argument for call to recursive fibonocci
+	# Set up argument for call to recursive fibonacci
 	mv a0, s0	
-	jal recursive_fibonocci
+	jal recursive_fibonacci
 	# Save the result into s3
 	mv s3, a0
 	

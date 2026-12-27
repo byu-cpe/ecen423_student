@@ -39,18 +39,20 @@ work/background.bit: work/font.bit work/game_background.mem
 
 # `make custom`: your custom_font.txt and custom_background.txt
 custom: work/custom.bit
-work/custom.bit: work/implement.dcp custom_font.txt custom_background.txt
+work/%_background.mem: %_background.txt | work
+	python3 $(RESOURCES)/generate_background.py $< $@
+work/custom.bit: work/implement.dcp custom_font.txt work/custom_background.mem
 	cd work
 	$(LOAD_MEM) -log custom_font.log -tclargs updateFont implement.dcp ../custom_font.txt custom_font.bit custom_font.dcp
-	$(LOAD_MEM) -log custom.log -tclargs updateBackground custom_font.dcp ../custom_background.txt custom.bit custom.dcp
+	$(LOAD_MEM) -log custom.log -tclargs updateBackground custom_font.dcp custom_background.mem custom.bit custom.dcp
 
 # `make project`: your project.s program with project_font.txt and project_background.txt
 project: work/project.bit
-work/project.bit: work/implement.dcp work/project_text.mem work/project_data.mem project_font.txt project_background.txt
+work/project.bit: work/implement.dcp work/project_text.mem work/project_data.mem project_font.txt work/project_background.mem
 	cd work
 	$(LOAD_MEM) -log project_program.log -tclargs updateMem implement.dcp project_text.mem project_data.mem project_program.bit project_program.dcp
 	$(LOAD_MEM) -log project_font.log -tclargs updateFont project_program.dcp ../project_font.txt project_font.bit project_font.dcp
-	$(LOAD_MEM) -log project.log -tclargs updateBackground project_font.dcp ../project_background.txt project.bit project.dcp
+	$(LOAD_MEM) -log project.log -tclargs updateBackground project_font.dcp project_background.mem project.bit project.dcp
 
 # Download one of these with `make download BIT=project` (or font, background, custom)
 .PHONY: font background custom project

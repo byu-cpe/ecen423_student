@@ -22,5 +22,5 @@ include $(REPO_PATH)/resources/common.mk
 # `make sim_tb_bounds`: the same testbench running your bounds_nop.s program
 sim_tb_bounds: work/bounds_nop_text.mem work/bounds_nop_data.mem
 	$(MAKE) sim_tb SIM_TB_LOG=sim_tb_bounds.log \
-		SIM_PARAMS="TEXT_MEM=bounds_nop_text.mem DATA_MEM=bounds_nop_data.mem"
+		SIM_PARAMS="TEXT_MEM=bounds_nop_text.mem DATA_MEM=bounds_nop_data.mem MAX_INSTRUCTION_COUNT=20000"
 .PHONY: sim_tb_bounds

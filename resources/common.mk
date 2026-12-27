@@ -103,10 +103,15 @@ MEM_FILES := $(foreach n,$(ASM_NAMES),work/$(n)_text.mem work/$(n)_data.mem)
 vpath %.s $(sort $(dir $(ASM_FILES)))
 
 work/%_text.mem work/%_data.mem: %.s | work
+	rm -f work/$*_text.mem work/$*_data.mem
 	$(RARS) mc $(RARS_MEM_CONFIG) $< a \
 		dump .text HexText work/$*_text.mem \
 		dump .data HexText work/$*_data.mem \
-		dump .text SegmentWindow work/$*_text.txt
+		dump .text SegmentWindow work/$*_text.txt | tee work/$*_rars.log
+	# RARS exits with status 0 even when the program has errors
+	if grep -q "^Error" work/$*_rars.log; then rm -f work/$*_text.mem work/$*_data.mem; \
+		echo "Error: RARS could not assemble $<"; exit 1; fi
+	touch work/$*_data.mem
 
 .PHONY: sim sim_nogui sim_tb sim_tb_gui synth implement download clean mem \
 	open_synth_checkpoint open_implement_checkpoint \

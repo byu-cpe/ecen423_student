@@ -347,6 +347,7 @@ module riscv_pipeline_model #(
             $write("  WB: PC=0x%8h ",wb_PC);
             if (! (^wb_PC === 1'bX)) begin
                 $write("I=0x%8h [%s] ",wb_inst.u,wb_inst.inst_str());
+                instruction_count = instruction_count + 1;
                 // Write back debug messages
                 if (wb_riscv_ctrl.RegWrite) begin
                     $write("WriteBackData=0x%h ",tb_WriteBackData);
