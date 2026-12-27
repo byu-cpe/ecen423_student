@@ -1,0 +1,37 @@
+"""Pass-off script for the ALU lab. Run it with `make passoff_check`
+(checks only) or `make passoff_submit` (checks, then tags and pushes)."""
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True  # don't cache bytecode in the resources directory
+resources_path = pathlib.Path(__file__).resolve().parent.parent / "resources" / "passoff"
+sys.path.append(str(resources_path))
+
+import repo_test
+import test_suite_423
+
+assignment_path = pathlib.Path(__file__).resolve().parent
+
+required_files = [
+    "../include/riscv_alu_constants.sv",
+    "alu/alu.sv",
+    "alu/sim.tcl",
+    "calc/calc.sv",
+    "calc/sim.tcl",
+    "calc/basys3.xdc",
+]
+
+
+def main():
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/11/2027")
+    tester.add_required_tracked_files(required_files)
+    tester.add_testbench_rule("alu", ["alu.sv"])
+    tester.add_testbench_rule("calc", ["calc.sv"])
+    tester.add_makefile_rule("synth", "calc", [], ["work/synth.log", "work/synth.dcp"])
+    tester.add_makefile_rule("implement", "calc", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])
+    tester.run_tests()
+    tester.exit_with_status()
+
+
+if __name__ == "__main__":
+    main()
