@@ -1,4 +1,4 @@
 # ECEN 423 Student Template Repository
 
-This repository provides a template for student lab assignments. 
-Students should clone this repository as described at the following [link](https://byu-cpe.github.io/ecen423/tutorials/git_setup/).
+This repository provides a template for student ECEN 423 lab assignments.
+Students will obtain a clone of this repository to complete their lab assignments.
