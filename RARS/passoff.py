@@ -20,7 +20,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/25/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/18/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_makefile_rule("fact_rec_78", ".", ["fact_rec_78.s"], ["work/fact_rec_78.out"])
     tester.add_build_test(

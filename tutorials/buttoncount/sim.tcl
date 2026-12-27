@@ -1,10 +1,10 @@
 ##########################################################################
 #
-# ButtonCount_sim.tcl
+# sim.tcl
 # Author: Mike Wirthlin
 # Class: ECEN 423
 #
-# This .tcl script will apply the input stimulus to the ButtonCount design.
+# This .tcl script will apply the input stimulus to the buttoncount design.
 #
 ##########################################################################
 

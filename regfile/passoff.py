@@ -22,7 +22,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/18/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/11/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule("regfile", ["regfile.sv"])
     tester.add_testbench_rule("regfile_top", ["regfile_top.sv"])

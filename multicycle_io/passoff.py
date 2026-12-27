@@ -19,7 +19,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="02/15/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="02/08/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_makefile_rule("sim_nogui", "multicycle_iosystem", ["sim.tcl"], ["work/sim.log"])
     tester.add_testbench_rule("multicycle_iosystem", [])

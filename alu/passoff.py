@@ -13,6 +13,7 @@ import test_suite_423
 assignment_path = pathlib.Path(__file__).resolve().parent
 
 required_files = [
+    "aboutme.txt",
     "../include/riscv_alu_constants.sv",
     "alu/alu.sv",
     "alu/sim.tcl",
@@ -23,7 +24,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/11/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/06/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule("alu", ["alu.sv"])
     tester.add_testbench_rule("calc", ["calc.sv"])

@@ -20,7 +20,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/08/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/01/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_makefile_rule("sim_nogui", "forwarding_iosystem", ["sim.tcl"], ["work/sim.log"])
     tester.add_makefile_rule("implement", "forwarding_iosystem", [], ["work/implement.log", "work/design.bit", "work/implement.dcp"])

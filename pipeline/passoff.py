@@ -19,7 +19,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="02/22/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="02/15/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule("riscv_basic_pipeline", ["riscv_basic_pipeline.sv"])
     tester.add_testbench_rule("riscv_basic_pipeline", ["bounds_nop.s"], make_rule="sim_tb_bounds", log_file="work/sim_tb_bounds.log")

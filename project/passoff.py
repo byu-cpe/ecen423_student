@@ -23,7 +23,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/22/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/15/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_makefile_rule("implement", "riscv_io_final", [], ["work/implement.log", "work/design.bit", "work/implement.dcp"])
     tester.add_makefile_rule("background", "riscv_io_final", [], ["work/font.bit", "work/background.bit"])

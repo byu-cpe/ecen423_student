@@ -1,4 +1,4 @@
-# buttoncount: build rules for the buttoncount design (SystemVerilog Review lab), the tutorial design (provided complete).
+# buttoncount: build rules for the buttoncount tutorial design (provided complete).
 #
 # Rules: make sim, make sim_tb, make synth, make implement, make download, make clean.
 # They are defined in resources/common.mk. Don't edit this file: to add a file
