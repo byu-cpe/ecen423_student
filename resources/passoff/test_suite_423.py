@@ -63,6 +63,7 @@ class TestSuite423(RepoTestSuite):
         self.build_tests = []
         self.post_build_tests = []
         self.clean_tests = []
+        self.run_repo_tests = True
         self.run_pre_build_tests = True
         self.run_build_tests = True
         self.run_post_build_tests = True
@@ -205,7 +206,7 @@ class TestSuite423(RepoTestSuite):
         self.print_test_start_message()
         test_num = 1
         final_result = repo_test.ResultType.SUCCESS
-        if self.repo_tests:
+        if self.repo_tests and self.run_repo_tests:
             result = self.iterate_through_tests(self.repo_tests, start_step=test_num)
             test_num += len(self.repo_tests)
             final_result = final_result.merge(result)
@@ -477,6 +478,7 @@ def build_test_suite_423(assignment_path, max_repo_files=20, start_date=None):
 
     # Decide which tests to run
     if args.norepo:
+        test_suite.run_repo_tests = False
         test_suite.run_pre_build_tests = False
     if args.nobuild:
         test_suite.run_build_tests = False
