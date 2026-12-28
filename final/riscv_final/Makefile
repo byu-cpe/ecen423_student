@@ -7,8 +7,8 @@
 REPO_PATH = ../..
 MODULE_NAME = riscv_final
 SV_FILES = riscv_final.sv \
-	../../alu/alu/alu.sv \
-	../../regfile/regfile/regfile.sv
+	../../alu/alu.sv \
+	../../regfile/regfile.sv
 # Shared testbench code, compiled before tb.sv
 TB_FILES = $(REPO_PATH)/include/tb_riscv_pkg.sv \
 	$(REPO_PATH)/include/riscv_memory.sv

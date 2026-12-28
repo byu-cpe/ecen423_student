@@ -8,8 +8,8 @@ REPO_PATH = ../..
 MODULE_NAME = riscv_multicycle
 SV_FILES = riscv_multicycle.sv \
 	../../datapath/riscv_simple_datapath/riscv_simple_datapath.sv \
-	../../alu/alu/alu.sv \
-	../../regfile/regfile/regfile.sv
+	../../alu/alu.sv \
+	../../regfile/regfile.sv
 # Shared testbench code, compiled before tb.sv
 TB_FILES = $(REPO_PATH)/include/riscv_memory.sv \
 	$(REPO_PATH)/include/tb_riscv_pkg.sv

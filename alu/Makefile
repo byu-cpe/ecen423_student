@@ -1,13 +1,20 @@
-# ALU lab. Run these in this directory:
+# ALU lab. This directory is both the lab directory and the alu design.
+#
+# Build rules for the alu design: make sim, make sim_tb, make synth,
+# make implement, make download (defined in resources/common.mk).
+# Lab rules:
 #   make passoff_check    run every pass-off check (builds each design)
 #   make passoff_submit   run the checks, then tag and push your submission
-#   make clean            clean every design directory
-# Build each design in its own directory (alu calc).
+#   make clean            clean this design and calc/
+# Don't edit this file: to add a file of your own to the alu design, list
+# it in local.mk (see resources/common.mk). calc/ has its own Makefile.
 
-DESIGNS = alu calc
+REPO_PATH = ..
+MODULE_NAME = alu
+SV_FILES = alu.sv
+SUBDESIGNS = calc
 
-clean:
-	for d in $(DESIGNS); do $(MAKE) -C $$d clean; done
+include $(REPO_PATH)/resources/common.mk
 
 ################################ Pass-off rules ################################
 # The first run creates a Python environment (../.venv) with the packages the
@@ -25,4 +32,4 @@ passoff_check: $(ENV_PATH)/bin/activate
 passoff_submit: $(ENV_PATH)/bin/activate
 	$(IN_ENV) python3 passoff.py --submit
 
-.PHONY: clean passoff_check passoff_submit
+.PHONY: passoff_check passoff_submit

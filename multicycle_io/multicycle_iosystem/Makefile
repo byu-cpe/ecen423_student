@@ -9,8 +9,8 @@ MODULE_NAME = multicycle_iosystem
 SV_FILES = multicycle_iosystem.sv \
 	../../multicycle/riscv_multicycle/riscv_multicycle.sv \
 	../../datapath/riscv_simple_datapath/riscv_simple_datapath.sv \
-	../../alu/alu/alu.sv \
-	../../regfile/regfile/regfile.sv
+	../../alu/alu.sv \
+	../../regfile/regfile.sv
 # The RISC-V I/O system: its files, pins and memory layout (see resources/common.mk)
 IOSYSTEM = 1
 # Programs assembled into work/<name>_text.mem and work/<name>_data.mem

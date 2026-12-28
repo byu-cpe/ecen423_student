@@ -8,8 +8,8 @@ REPO_PATH = ../..
 MODULE_NAME = forwarding_iosystem
 SV_FILES = forwarding_iosystem.sv \
 	../../forwarding/riscv_forwarding_pipeline/riscv_forwarding_pipeline.sv \
-	../../alu/alu/alu.sv \
-	../../regfile/regfile/regfile.sv
+	../../alu/alu.sv \
+	../../regfile/regfile.sv
 # The RISC-V I/O system: its files, pins and memory layout (see resources/common.mk)
 IOSYSTEM = 1
 # Programs assembled into work/<name>_text.mem and work/<name>_data.mem

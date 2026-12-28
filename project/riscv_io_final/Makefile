@@ -8,8 +8,8 @@ REPO_PATH = ../..
 MODULE_NAME = riscv_io_final
 SV_FILES = riscv_io_final.sv \
 	../../final/riscv_final/riscv_final.sv \
-	../../alu/alu/alu.sv \
-	../../regfile/regfile/regfile.sv
+	../../alu/alu.sv \
+	../../regfile/regfile.sv
 # The RISC-V I/O system: its files, pins and memory layout (see resources/common.mk)
 IOSYSTEM = 1
 # Programs assembled into work/<name>_text.mem and work/<name>_data.mem

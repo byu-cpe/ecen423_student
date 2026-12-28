@@ -15,8 +15,8 @@ assignment_path = pathlib.Path(__file__).resolve().parent
 required_files = [
     "aboutme.txt",
     "../include/riscv_alu_constants.sv",
-    "alu/alu.sv",
-    "alu/sim.tcl",
+    "alu.sv",
+    "sim.tcl",
     "calc/calc.sv",
     "calc/sim.tcl",
     "calc/basys3.xdc",
@@ -26,7 +26,7 @@ required_files = [
 def main():
     tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/06/2027")
     tester.add_required_tracked_files(required_files)
-    tester.add_testbench_rule("alu", ["alu.sv"])
+    tester.add_testbench_rule(".", ["alu.sv"])
     tester.add_testbench_rule("calc", ["calc.sv"])
     tester.add_makefile_rule("synth", "calc", [], ["work/synth.log", "work/synth.dcp"])
     tester.add_makefile_rule("implement", "calc", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])

@@ -7,7 +7,7 @@
 REPO_PATH = ../..
 MODULE_NAME = calc
 SV_FILES = calc.sv \
-	../alu/alu.sv \
+	../alu.sv \
 	$(REPO_PATH)/include/synchronizer.sv \
 	$(REPO_PATH)/include/oneshot.sv
 

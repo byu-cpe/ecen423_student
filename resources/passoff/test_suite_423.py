@@ -163,13 +163,14 @@ class TestSuite423(RepoTestSuite):
         """Run a testbench rule in dir_path and check that its log reports a pass
         (ECEN 423 testbenches print '===== TEST PASSED =====')."""
         self.add_makefile_rule(make_rule, dir_path, required_input_files, [log_file])
+        name = self.assignment_path.name if dir_path == "." else dir_path  # "." is the lab's own design
         self.add_build_test(
             repo_test.FileRegexCheck(
                 self,
                 f"{dir_path}/{log_file}",
                 passed_regex,
-                f"Testbench result: {dir_path} ({make_rule})",
-                error_msg=f"The testbench in {dir_path} did not pass (see {dir_path}/{log_file})",
+                f"Testbench result: {name} ({make_rule})",
+                error_msg=f"The testbench of {name} did not pass (see {dir_path}/{log_file})",
                 error_on_match=False,
             )
         )

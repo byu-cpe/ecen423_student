@@ -7,8 +7,8 @@
 REPO_PATH = ../..
 MODULE_NAME = regfile_top
 SV_FILES = regfile_top.sv \
-	../regfile/regfile.sv \
-	../../alu/alu/alu.sv \
+	../regfile.sv \
+	../../alu/alu.sv \
 	$(REPO_PATH)/include/synchronizer.sv \
 	$(REPO_PATH)/include/oneshot.sv
 

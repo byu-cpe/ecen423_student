@@ -43,6 +43,8 @@
 #                 CompactTextAtZero and simulates with the Xilinx libraries
 #   SIM_TCL       simulation script for `make sim` (default sim.tcl)
 #   SIM_TB_PARAMS top-level parameters for `make sim_tb` (default SIM_PARAMS)
+#   SUBDESIGNS    design directories below this one that `make clean` also
+#                 cleans (a lab directory that is itself a design)    [optional]
 #
 # Bitstreams with another program: for a program prog.s, `make work/prog.bit`
 # puts prog.s into the implemented design (work/implement.dcp) without running
@@ -206,3 +208,4 @@ download: $(if $(BIT),work/$(BIT).bit,work/implement.dcp)
 
 clean:
 	rm -rf work
+	for d in $(SUBDESIGNS); do $(MAKE) -C $$d clean; done
