@@ -26,7 +26,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/08/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="03/10/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule("riscv_final", ["riscv_final.sv"])
     tester.add_makefile_rule("fib_rars", "riscv_final", ["fibonacci.s"], ["work/fib_main.log"])

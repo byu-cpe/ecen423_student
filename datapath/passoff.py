@@ -19,7 +19,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/25/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/27/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule("riscv_simple_datapath", ["riscv_simple_datapath.sv"])
     tester.add_makefile_rule("synth", "riscv_simple_datapath", [], ["work/synth.log", "work/synth.dcp"])
