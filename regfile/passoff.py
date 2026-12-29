@@ -15,9 +15,6 @@ assignment_path = pathlib.Path(__file__).resolve().parent
 required_files = [
     "regfile.sv",
     "sim.tcl",
-    "regfile_top/regfile_top.sv",
-    "regfile_top/sim.tcl",
-    "regfile_top/basys3.xdc",
 ]
 
 
@@ -25,9 +22,6 @@ def main():
     tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/13/2027")
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule(".", ["regfile.sv"])
-    tester.add_testbench_rule("regfile_top", ["regfile_top.sv"])
-    tester.add_makefile_rule("synth", "regfile_top", [], ["work/synth.log", "work/synth.dcp"])
-    tester.add_makefile_rule("implement", "regfile_top", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])
     tester.run_tests()
     tester.exit_with_status()
 

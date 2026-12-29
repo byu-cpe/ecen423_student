@@ -5,14 +5,13 @@
 # Lab rules:
 #   make passoff_check    run every pass-off check (builds each design)
 #   make passoff_submit   run the checks, then tag and push your submission
-#   make clean            clean this design and regfile_top/
+#   make clean            clean this design
 # Don't edit this file: to add a file of your own to the regfile design, list
-# it in local.mk (see resources/common.mk). regfile_top/ has its own Makefile.
+# it in local.mk (see resources/common.mk).
 
 REPO_PATH = ..
 MODULE_NAME = regfile
 SV_FILES = regfile.sv
-SUBDESIGNS = regfile_top
 
 include $(REPO_PATH)/resources/common.mk
 
