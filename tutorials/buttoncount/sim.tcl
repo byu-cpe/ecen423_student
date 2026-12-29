@@ -29,25 +29,26 @@ run 10 ns
 add_force btnc 0
 run 10 ns
 
-# set inc (btnu)=1 for four clock cycles
+# The Makefile sets the debounce time to 4 clock cycles for simulation, so a
+# press must last at least 4 clock cycles to count.
+
+# Press btnu for twelve clock cycles: the count goes up once
 add_force btnu 1
-run 40 ns
+run 120 ns
 
-# set inc (btnu)=0 for one clock cycles
+# Release btnu for twelve clock cycles
 add_force btnu 0
-run 10 ns
+run 120 ns
 
-# set inc (btnu)=1 for one clock cycles
-add_force btnu 1
-run 10 ns
-
-# set inc (btnu)=0 for three clock cycles
-add_force btnu 0
-run 30 ns
-
-# set inc (btnu)=1 for two clock cycles
+# A two-cycle bounce on btnu: the debouncer ignores it and the count does not change
 add_force btnu 1
 run 20 ns
+add_force btnu 0
+run 120 ns
+
+# Press btnu again for twelve clock cycles: the count goes up once more
+add_force btnu 1
+run 120 ns
 
 # Issue a reset (btnc) for one clock cycle
 add_force btnc 1

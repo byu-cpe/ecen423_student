@@ -8,9 +8,15 @@
 //  
 //////////////////////////////////////////////////////////////////////////////////
 
-module tb();
+// DEBOUNCE_CYCLES is passed to regfile_top's debouncers. The Makefile sets it
+// to 4 for simulation (SIM_PARAMS) so presses only need to last a few cycles.
+module tb #(parameter int DEBOUNCE_CYCLES = 4)();
 
 	logic tb_clk, tb_btnc, tb_btnd, tb_btnu, tb_btnl;
+    // Clean (bounce-free) copies of btnc and btnl for the behavioral model:
+    // the model sees exactly one press for each button press.
+    logic model_btnc, model_btnl;
+    int press_count = 0;
 	logic [15:0] tb_led;
     logic [15:0] tb_sw;
 
@@ -21,15 +27,17 @@ module tb();
     end
 
 	// Instance regfile module
-    regfile_top my_datapath(.clk(tb_clk), .btnc(tb_btnc), .sw(tb_sw), .btnd(tb_btnd),
+    regfile_top #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) my_datapath(.clk(tb_clk), .btnc(tb_btnc), .sw(tb_sw), .btnd(tb_btnd),
         .btnl(tb_btnl), .btnu(tb_btnu), .led(tb_led));
 
-    datapathBehavioralModel model(.clk(tb_clk), .btnc(tb_btnc), .sw(tb_sw), .btnd(tb_btnd),
-        .btnl(tb_btnl), .btnu(tb_btnu), .led(tb_led));
+    datapathBehavioralModel #(.BUTTON_DELAY_CHECK(DEBOUNCE_CYCLES + 8))
+        model(.clk(tb_clk), .btnc(model_btnc), .sw(tb_sw), .btnd(tb_btnd),
+        .btnl(model_btnl), .btnu(tb_btnu), .led(tb_led));
 
     localparam POST_SW_CLOCKS = 6;
-    localparam BUTTON_HIGH_CLOCKS = 3;
-    localparam POST_BUTTON_CLOCKS = 4;
+    // Buttons are held, and released, long enough for the debouncer to pass them
+    localparam BUTTON_HIGH_CLOCKS = DEBOUNCE_CYCLES + 6;
+    localparam POST_BUTTON_CLOCKS = DEBOUNCE_CYCLES + 6;
 
     localparam[3:0] ALUOP_AND = 4'b0000;
     localparam[3:0] ALUOP_XOR = 4'b1101;
@@ -41,16 +49,47 @@ module tb();
     localparam[3:0] ALUOP_SLL = 4'b1001;
     localparam[3:0] ALUOP_SRA = 4'b1010;
 
+    // Drive btnc (is_c = 1) or btnl (is_c = 0) to the design
+    task set_button(input bit is_c, input logic value);
+        if (is_c) tb_btnc = value;
+        else tb_btnl = value;
+    endtask
+
+    // Press and release btnc or btnl like a real button: the signal to the design
+    // bounces (one-cycle glitches) before it settles and when it is released.
+    // The model only sees the clean press.
+    task press_button(input bit is_c);
+        int press_bounces, release_bounces;
+        press_bounces = press_count % 3;
+        release_bounces = press_count % 2;
+        press_count = press_count + 1;
+        for (int b = 0; b < press_bounces; b = b + 1) begin
+            set_button(is_c, 1);
+            @(negedge tb_clk);
+            set_button(is_c, 0);
+            @(negedge tb_clk);
+        end
+        set_button(is_c, 1);
+        if (is_c) model_btnc = 1;
+        else model_btnl = 1;
+        repeat(BUTTON_HIGH_CLOCKS) @(negedge tb_clk);
+        for (int b = 0; b < release_bounces; b = b + 1) begin
+            set_button(is_c, 0);
+            @(negedge tb_clk);
+            set_button(is_c, 1);
+            @(negedge tb_clk);
+        end
+        set_button(is_c, 0);
+        if (is_c) model_btnc = 0;
+        else model_btnl = 0;
+        repeat(POST_BUTTON_CLOCKS) @(negedge tb_clk);
+    endtask
+
     // Load the address register
     task load_addr_reg(input [4:0] rd, input [4:0] rs1, input [4:0] rs2);
         tb_sw = (rd << 10) | (rs2 << 5) | rs1;
         repeat(POST_SW_CLOCKS) @(negedge tb_clk);
-        // Press btnl
-        tb_btnl = 1;
-        repeat(BUTTON_HIGH_CLOCKS) @(negedge tb_clk);
-        // release btnl
-        tb_btnl = 0;
-        repeat(POST_BUTTON_CLOCKS) @(negedge tb_clk);
+        press_button(0);  // btnl
     endtask
 
     // Execute an operation (2 phases: load address register and issue operation)
@@ -60,10 +99,7 @@ module tb();
         // Load operation (lower 4 bits of k)
         tb_sw = op;
         repeat(POST_SW_CLOCKS) @(negedge tb_clk);
-        tb_btnc = 1;
-        repeat(BUTTON_HIGH_CLOCKS) @(negedge tb_clk);
-        tb_btnc = 0;
-        repeat(POST_BUTTON_CLOCKS) @(negedge tb_clk);
+        press_button(1);  // btnc
     endtask
 
     // Load a register with a value
@@ -73,10 +109,7 @@ module tb();
         // Load value into register
         tb_sw = 16'h8000 | value;
         repeat(POST_SW_CLOCKS) @(negedge tb_clk);
-        tb_btnc = 1;
-        repeat(BUTTON_HIGH_CLOCKS) @(negedge tb_clk);
-        tb_btnc = 0;
-        repeat(POST_BUTTON_CLOCKS) @(negedge tb_clk);
+        press_button(1);  // btnc
     endtask
 
 	initial begin
@@ -95,6 +128,8 @@ module tb();
         tb_btnd = 0;
         tb_btnc = 0;
         tb_btnl = 0;
+        model_btnc = 0;
+        model_btnl = 0;
         tb_sw = 0;
         tb_btnu = 0;
         repeat(2) @(negedge tb_clk);
@@ -182,6 +217,9 @@ module datapathBehavioralModel(clk, sw, btnc, btnd, btnl, btnu, led);
 	input wire logic [15:0] led;
 
 	parameter stop_on_error = 1;
+    // Clock cycles after a button press before the LEDs are checked (long
+    // enough for the design's synchronizer, debouncer and one shot)
+    parameter BUTTON_DELAY_CHECK = 5;
 	int initialized = 0;
     logic btnu_d;
     logic [31:0] tmpfile [31:0];  
@@ -209,7 +247,6 @@ module datapathBehavioralModel(clk, sw, btnc, btnd, btnl, btnu, led);
     // Signal to check the state
     int check_led_cnt = 0;
     logic check_led;
-    localparam BUTTON_DELAY_CHECK = 5;
 	always@(negedge clk) begin
         check_led <= 0;
 		if (initialized) begin

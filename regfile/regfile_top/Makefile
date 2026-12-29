@@ -10,6 +10,10 @@ SV_FILES = regfile_top.sv \
 	../regfile.sv \
 	../../alu/alu.sv \
 	$(REPO_PATH)/include/synchronizer.sv \
+	$(REPO_PATH)/include/debouncer.sv \
 	$(REPO_PATH)/include/oneshot.sv
+
+# Short debounce for make sim and make sim_tb; synthesis keeps the 5 ms default for the board.
+SIM_PARAMS = DEBOUNCE_CYCLES=4
 
 include $(REPO_PATH)/resources/common.mk

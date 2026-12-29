@@ -13,18 +13,21 @@
 * Module: buttoncount
 *
 * Description:
-*    This module includes a state machine that will provide a one cycle
-*    signal every time the top button (btnu) is pressed (this is sometimes
-*    called a 'single-shot' filter of the button signal). This signal
-*    is used to increment a counter that is displayed on the LEDs. The
-*    center button (btnc) is used as a synchronous reset.
+*    The up button (btnu) goes through a synchronizer, a debouncer and a
+*    one shot, which provides a one cycle signal every time the button is
+*    pressed. This signal is used to increment a counter that is displayed
+*    on the LEDs. The center button (btnc) is used as a synchronous reset.
+*
+*    DEBOUNCE_CYCLES is the number of clock cycles the button must stay at
+*    a new value before the debouncer passes it on: 500,000 (5 ms at
+*    100 MHz) on the board. The Makefile sets it to 4 for simulation.
 *
 *    This module is used to help students review their RTL design skills and
 *    get the design tools working.
 *
 ****************************************************************************/
 
-module buttoncount(
+module buttoncount #(parameter int DEBOUNCE_CYCLES = 500_000) (
         input logic clk,
         input logic btnc,
         input logic btnu,
@@ -36,6 +39,8 @@ module buttoncount(
     // The increment counter output from the one shot module
     logic inc_count;
     logic btnu_sync;
+    // The debounced button
+    logic btnu_debounced;
     // reset signal
     logic rst;
 
@@ -45,8 +50,12 @@ module buttoncount(
     // Instance the synchronizer
     synchronizer sync (.clk(clk), .in(btnu), .out(btnu_sync));
 
+    // Instance the debouncer: it ignores the bounces of the mechanical button
+    debouncer #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) deb (.clk(clk), .rst(rst), .in(btnu_sync),
+        .out(btnu_debounced));
+
     // Instance the OneShot module
-    oneshot os (.clk(clk), .rst(rst), .in(btnu_sync), .os(inc_count));
+    oneshot os (.clk(clk), .rst(rst), .in(btnu_debounced), .os(inc_count));
 
     // 16-bit Counter. Increments once each time button is pressed.
     //
