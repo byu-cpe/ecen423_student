@@ -8,8 +8,9 @@ module tb ();
     logic [15:0] led;
     localparam NUM_INITIAL_TOGGLES = 11;
     localparam NUM_SECONDARY_TOGGLES = 17;
-    integer clk_cnts, error = 0;
+    integer error = 0;
     logic [15:0] led_d, expected_led;
+    logic btnu_d;
 
     // buttoncount DUT
     buttoncount dut (.*);
@@ -28,7 +29,7 @@ module tb ();
         led_d <= led;
         if (led !== led_d) begin
             $write("[%0t] LED value: %0d", $time, led);
-            if (led !== expected_led && expected_led != 'x) begin
+            if (led !== expected_led && !$isunknown(expected_led)) begin
                 $display(" (Error, expected: %0d)", expected_led);
                 error = error + 1;
             end else
@@ -36,24 +37,39 @@ module tb ();
         end
     end
 
-    // Expected LED
-    always_ff@(posedge clk)
+    // Expected LED: the count goes up once for each press of btnu (when btnu
+    // goes from 0 to 1), however long the button is held. The design's
+    // synchronizer and one shot delay the LED change by a few clock cycles, so
+    // the LED reaches the expected value after the expected value changes.
+    always_ff@(posedge clk) begin
+        btnu_d <= btnu;
         if (btnc)
             expected_led <= 0;
-        else if (btnu)
+        else if (btnu === 1'b1 && btnu_d === 1'b0)
             expected_led <= expected_led + 1;
+    end
 
-    // Task for presing buttons
+    // Task for pressing buttons. The buttons change on the falling clock edge,
+    // away from the rising edge where the design samples them. Each press is
+    // held, then released, for a fixed number of clock cycles that varies from
+    // press to press (5 to 20 held, 25 to 100 released): the same every run.
     task press_buttons(integer num_presses);
         for(int i = 0; i < num_presses; i++) begin
-            btnu = 1;
-            // $display("[%0t] BTNU pressed", $time);
-            clk_cnts = $urandom_range(5,20);
-            repeat(clk_cnts) @(posedge clk);
+            @(negedge clk) btnu = 1;
+            repeat(5 + (i * 7) % 16) @(negedge clk);
             btnu = 0;
-            clk_cnts = $urandom_range(25,100);
-            repeat(clk_cnts) @(posedge clk);
+            repeat(25 + (i * 13) % 76) @(negedge clk);
         end
+    endtask
+
+    // Task to check the count at the end of a sequence of presses
+    task check_count(integer expected);
+        repeat(5) @(negedge clk);
+        if (led !== expected) begin
+            $display("[%0t] Error: LED value %0d after the presses, expected %0d", $time, led, expected);
+            error = error + 1;
+        end else
+            $display("[%0t] LED value %0d after the presses (Ok)", $time, led);
     endtask
 
     //////////////////////////////////
@@ -81,12 +97,15 @@ module tb ();
 
         #1us;
         press_buttons(NUM_INITIAL_TOGGLES);
-        btnc = 1;
+        check_count(NUM_INITIAL_TOGGLES);
+        @(negedge clk) btnc = 1;
         $display("[%0t] Reset", $time);
         #80ns;
-        btnc = 0;
+        @(negedge clk) btnc = 0;
         #1us;
+        check_count(0);
         press_buttons(NUM_SECONDARY_TOGGLES);
+        check_count(NUM_SECONDARY_TOGGLES);
 
         $display("[%0t] End of Simuation", $time);
         if (error == 0)

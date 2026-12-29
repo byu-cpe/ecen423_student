@@ -43,7 +43,7 @@ module buttoncount(
     assign rst = btnc;
 
     // Instance the synchronizer
-    synchronizer sync (.clk(clk), .rst(rst), .in(btnu), .out(btnu_sync));
+    synchronizer sync (.clk(clk), .in(btnu), .out(btnu_sync));
 
     // Instance the OneShot module
     oneshot os (.clk(clk), .rst(rst), .in(btnu_sync), .os(inc_count));

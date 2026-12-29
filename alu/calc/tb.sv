@@ -8,12 +8,18 @@
 //
 //  Description: Testbench for top-level calculator circuit
 //
+//  DEBOUNCE_CYCLES is passed to the calculator's debouncer. The calculator's
+//  Makefile sets it to a small value (4) for simulation. Each btnd press
+//  bounces (short pulses of a cycle or two) before and after the steady press,
+//  so the calculator must debounce btnd to update the accumulator once per press.
+//
 //////////////////////////////////////////////////////////////////////////////////
 
-module tb();
+module tb #(parameter int DEBOUNCE_CYCLES = 4)();
 
     //parameter numPulsesPerTest = 9;
-    logic tb_clk, tb_rst, tb_op, tb_op_d;
+    logic tb_clk, tb_rst, tb_op;
+    int press_count = 0;    // number of btnd presses (selects the bounce pattern)
     logic [2:0] tb_func;
     logic [15:0] tb_count;
     logic [15:0] tb_sw;
@@ -32,7 +38,6 @@ module tb();
         SLL = 3'b110,
         SRA = 3'b111
     } btnop_t;
-    btnop_t button_op;
 
     typedef struct {
         btnop_t func;
@@ -58,8 +63,8 @@ module tb();
         tb_clk = 0;
         forever #5 tb_clk <= ~tb_clk; // 100MHz clock
     end
-    // Instance alu module
-    calc my_calc(
+    // Instance the calculator
+    calc #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) my_calc(
         .clk(tb_clk),
         .btnu(tb_rst),
         .btnl(tb_func[2]),
@@ -69,6 +74,32 @@ module tb();
         .sw(tb_sw),
         .led(tb_count)
     );
+
+    // Bounce btnd: num_bounces short pulses to 'level' and back, each one or two
+    // clock cycles long (shorter than DEBOUNCE_CYCLES, so a debouncer ignores them)
+    task automatic bounce(input int num_bounces, logic level);
+        for (int b = 0; b < num_bounces; b++) begin
+            tb_op = level;
+            repeat(1 + (b % 2)) @(negedge tb_clk);
+            tb_op = ~level;
+            repeat(1 + (b % 2)) @(negedge tb_clk);
+        end
+    endtask
+
+    // Update the expected accumulator for one press of btnd
+    task automatic model_press(input [2:0] func, logic [15:0] sw);
+        case (btnop_t'(func))
+            ADD: accumulator = accumulator + sw;
+            SUB: accumulator = accumulator - sw;
+            AND: accumulator = accumulator & sw;
+            OR: accumulator = accumulator | sw;
+            XOR: accumulator = accumulator ^ sw;
+            LT: accumulator = ($signed(accumulator) < $signed(sw)) ? 16'b1 : 16'b0;
+            SLL: accumulator = accumulator << sw[4:0];
+            SRA: accumulator = $unsigned($signed(accumulator) >>> sw[4:0]);
+            default: accumulator = accumulator + sw;
+        endcase
+    endtask
 
     // Perform a simulation operation
     task automatic sim_op(input [2:0] func, logic [15:0] sw, logic op = '1);
@@ -80,13 +111,19 @@ module tb();
         @(negedge tb_clk);
         $write("[%0t] led = %04h ", $time, before_val);
         tb_func = func;
-        tb_op = op;
         tb_sw = sw;
-        if (op == '1) $write("btnd pressed. ");
+        if (op == '1) begin
+            $write("btnd pressed. ");
+            // The press bounces 0 to 2 times (the same pattern every run)
+            bounce(press_count % 3, 1'b1);
+            press_count = press_count + 1;
+            model_press(func, sw);
+        end
         else $write("btnd NOT pressed. ");
+        tb_op = op;
         $write("sw=%04h l,c,r=%03b (%s) ", sw, button_op, button_op.name());
-        // Wait a few clock cycles for the synchronizer and oneshot to propagate and then test the LEDs
-        repeat(5) @(negedge tb_clk); 
+        // Wait for the synchronizer, debouncer and oneshot to propagate and then test the LEDs
+        repeat(DEBOUNCE_CYCLES + 6) @(negedge tb_clk); 
         $display("next led = %04h", tb_count);
         if (~check_led_output()) begin
             errors = errors + 1;
@@ -95,11 +132,13 @@ module tb();
             $finish;
 `endif
         end
-        // $display("[%0t]  btnd pressed. sw=%04h l,c,r=%03b : before = %04h after = %04h", $time, sw, func, before_val, tb_count);
-        // Set a random value to the switches
-        // tb_sw = $urandom_range(0,65535);
+        // Release btnd (the release bounces too) and wait until the debounced
+        // button has been released before the next operation
         @(negedge tb_clk);
+        if (op == '1)
+            bounce(press_count % 2, 1'b0);
         tb_op = 0;
+        repeat(DEBOUNCE_CYCLES + 4) @(negedge tb_clk);
     endtask
 
     function automatic logic check_led_output();
@@ -138,6 +177,8 @@ module tb();
         tb_rst = 1;
         tb_func = 0;
         tb_op = 0;
+        accumulator = 0;
+        initialized = 1;
         repeat(10) @(negedge tb_clk);
         tb_rst = 0;
 
@@ -155,6 +196,7 @@ module tb();
             sim_op($urandom_range(0,7), $urandom_range(0,65535), '1);
         $display("*** Reset and random switch/buttons ***");
         tb_rst = 1;
+        accumulator = 0;
         repeat(5) @(negedge tb_clk);
         tb_rst = 0;
         for(j=0; j < 10; j=j+1)
@@ -172,28 +214,5 @@ module tb();
         $finish;
 
     end  // end initial
-
-    // accumulator
-    assign button_op = btnop_t'(tb_func);
-    always@(posedge tb_clk) begin
-        tb_op_d <= tb_op;
-        if (tb_rst) begin
-            accumulator <= 0;
-            initialized <= 1;
-        end else begin
-            if (tb_op_d == 0 && tb_op == 1)
-                case (button_op)
-                    ADD: accumulator <= accumulator + tb_sw;
-                    SUB: accumulator <= accumulator - tb_sw;
-                    AND: accumulator <= accumulator & tb_sw;
-                    OR: accumulator <= accumulator | tb_sw;
-                    XOR: accumulator <= accumulator ^ tb_sw;
-                    LT: accumulator <= ($signed(accumulator) < $signed(tb_sw)) ? 32'b1 : 32'b0;
-                    SLL: accumulator <= accumulator << tb_sw[4:0];
-                    SRA: accumulator <= $unsigned($signed(accumulator) >>> tb_sw[4:0]);
-                    default: accumulator <= accumulator + tb_sw;
-                endcase
-        end
-    end
 
 endmodule
