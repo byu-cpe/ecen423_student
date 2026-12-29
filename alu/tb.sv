@@ -9,8 +9,17 @@
 
 // Note for Instructor and TA's: If this testbench is modified, make sure that the exercise questions from the learning  
 // suite lab report are accurate with corresponding the simulation timing and answer. 
+//
+// The stimulus is fixed: every run applies the same inputs at the same times.
+//   - The inputs are first set (to zero) at 50 ns.
+//   - Test n (n = 0, 1, 2, ...) applies its inputs at 100 + 10*n ns and prints the
+//     result 5 ns later, so test n is printed at 105 + 10*n ns.
+//   - The fixed vectors below are applied to each operation in turn (AND, OR, ADD,
+//     SUB, LT, SRL, SLL, SRA, XOR), then NUM_PSEUDO_RANDOM_TESTS rounds of
+//     pseudo-random operands (a fixed xorshift sequence, not $urandom) on every
+//     operation.
 
-module tb #(int NUM_RANDOM_TESTS=25)();
+module tb #(int NUM_PSEUDO_RANDOM_TESTS=25)();
 
     logic zero;
     logic [31:0] op1, op2, result;
@@ -71,6 +80,9 @@ module tb #(int NUM_RANDOM_TESTS=25)();
         XOR  = 4'b1101
     } aluop_t;
 
+    // The operations in the order they are tested
+    aluop_t test_ops [] = '{AND, OR, ADD, SUB, LT, SRL, SLL, SRA, XOR};
+
     // ALU operation type constants
     localparam aluop_t ALUOP_AND = AND;
     localparam aluop_t ALUOP_OR = OR;
@@ -116,25 +128,36 @@ module tb #(int NUM_RANDOM_TESTS=25)();
 
     // Task for simulating all ALU operations with predefined vectors
     task sim_alu_vectors;
-        aluop_t alu_op;
         begin
-            for (alu_op = alu_op.first(); alu_op != alu_op.last(); alu_op = alu_op.next()) begin
-                $display("Testing opcode = %s (0x%0h)", alu_op.name(), alu_op);
+            foreach (test_ops[k]) begin
+                $display("Testing opcode = %s (0x%0h)", test_ops[k].name(), test_ops[k]);
                 foreach (test_instructions[i])
-                    sim_alu_op(alu_op,test_instructions[i].operandA,test_instructions[i].operandB);
+                    sim_alu_op(test_ops[k],test_instructions[i].operandA,test_instructions[i].operandB);
             end            
         end
     endtask
 
-    // Task for simulating random inputs on all ALU operations
+    // Pseudo-random operands: a 32-bit xorshift sequence with a fixed seed, so
+    // every run (and every simulator) produces the same values.
+    logic [31:0] prng_state = 32'h2545F491;
+    function logic [31:0] next_prng();
+        prng_state = prng_state ^ (prng_state << 13);
+        prng_state = prng_state ^ (prng_state >> 17);
+        prng_state = prng_state ^ (prng_state << 5);
+        return prng_state;
+    endfunction
+
+    // Task for simulating pseudo-random inputs on all ALU operations
     task sim_alu_op_random;
         input int num_tests;
-        aluop_t alu_op;
-        integer i;
+        logic [31:0] a, b;
         begin
-            for(i=0; i < num_tests; i=i+1) begin
-                for (alu_op = alu_op.first(); alu_op != alu_op.last(); alu_op = alu_op.next())
-                    sim_alu_op(alu_op,$urandom,$urandom);
+            for (int i = 0; i < num_tests; i = i + 1) begin
+                foreach (test_ops[k]) begin
+                    a = next_prng();
+                    b = next_prng();
+                    sim_alu_op(test_ops[k], a, b);
+                end
             end
         end
     endtask
@@ -161,9 +184,9 @@ module tb #(int NUM_RANDOM_TESTS=25)();
         // Test each ALU operation with predefined vectors
         sim_alu_vectors();
 
-        // Test all control inputs with random stimulus
-        $display("*** Random Testsb ***");
-        sim_alu_op_random(NUM_RANDOM_TESTS);
+        // Test all operations with pseudo-random operands
+        $display("*** Pseudo-random Tests ***");
+        sim_alu_op_random(NUM_PSEUDO_RANDOM_TESTS);
 
         if (errors != 0) begin
             $display("*** Simulation Failed ***");
@@ -185,7 +208,7 @@ module tb #(int NUM_RANDOM_TESTS=25)();
         #5
         // See if any of the inputs are 'x'. If so, ignore
         if (inputs_defined()) begin
-            if ((zero == 1'bz) || (zero == 1'bx)) begin
+            if ($isunknown(zero)) begin  // x or z
                 $display("***Error***: Invalid 'zero' value");
                 // $fatal;
                 errors = errors + 1;
