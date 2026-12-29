@@ -27,6 +27,16 @@ module tb #(parameter int DEBOUNCE_CYCLES = 4)();
     int initialized = 0;
     int errors = 0;
     integer random_tests = 200;
+
+    // Fixed pseudo-random sequence (xorshift): every run, on every simulator,
+    // applies the same switch and button values at the same times.
+    logic [31:0] prng_state = 32'h2545F491;
+    function logic [31:0] next_prng();
+        prng_state = prng_state ^ (prng_state << 13);
+        prng_state = prng_state ^ (prng_state >> 17);
+        prng_state = prng_state ^ (prng_state << 5);
+        return prng_state;
+    endfunction
     // Enumerated type of button operations
     typedef enum logic [2:0] {
         ADD = 3'b000,
@@ -161,6 +171,7 @@ module tb #(parameter int DEBOUNCE_CYCLES = 4)();
 
     initial begin
         int i,j;
+        logic [31:0] r;   // pseudo-random value
 
         //shall print %t with scaled in ns (-9), with 2 precision digits, and would print the " ns" string
         $timeformat(-9, 0, " ns", 20);
@@ -182,25 +193,25 @@ module tb #(parameter int DEBOUNCE_CYCLES = 4)();
         repeat(10) @(negedge tb_clk);
         tb_rst = 0;
 
-        // Test random function 10 times with no button d pressed
+        // Test pseudo-random function 10 times with no button d pressed
         $display("*** Change switches without pressing BTND ***");
         for(j=0; j < 10; j=j+1)
-            sim_op($urandom_range(0,7), $urandom_range(0,65535), '0);
+            begin r = next_prng(); sim_op(r[2:0], r[31:16], '0); end
 
         // Run the test vectors
         $display("*** Run test vectors ***");
         foreach (test_vectors[i])
             sim_op(test_vectors[i].func, test_vectors[i].sw);
-        $display("*** Random Vectors ***");
+        $display("*** Pseudo-random Vectors ***");
         for(j=0; j < random_tests; j=j+1)
-            sim_op($urandom_range(0,7), $urandom_range(0,65535), '1);
-        $display("*** Reset and random switch/buttons ***");
+            begin r = next_prng(); sim_op(r[2:0], r[31:16], '1); end
+        $display("*** Reset and pseudo-random switch/buttons ***");
         tb_rst = 1;
         accumulator = 0;
         repeat(5) @(negedge tb_clk);
         tb_rst = 0;
         for(j=0; j < 10; j=j+1)
-            sim_op($urandom_range(0,7), $urandom_range(0,65535), '0);
+            begin r = next_prng(); sim_op(r[2:0], r[31:16], '0); end
         // Run the test vectors after the reset for guaranteed final result
         foreach (test_vectors[i])
             sim_op(test_vectors[i].func, test_vectors[i].sw);
