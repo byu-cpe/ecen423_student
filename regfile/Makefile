@@ -1,7 +1,8 @@
 # Register File lab. This directory is both the lab directory and the regfile design.
 #
 # Build rules for the regfile design: make sim, make sim_tb, make synth,
-# make implement, make download (defined in resources/common.mk).
+# make open_synth_checkpoint (defined in resources/common.mk). The register
+# file is synthesized out of context (no pins), so it is not implemented.
 # Lab rules:
 #   make passoff_check    run every pass-off check (builds each design)
 #   make passoff_submit   run the checks, then tag and push your submission
@@ -12,6 +13,9 @@
 REPO_PATH = ..
 MODULE_NAME = regfile
 SV_FILES = regfile.sv
+# Out-of-context synthesis: the register file has more ports than the board
+# has pins, and it is a building block, not a top-level design.
+SYNTH_OOC = 1
 
 include $(REPO_PATH)/resources/common.mk
 

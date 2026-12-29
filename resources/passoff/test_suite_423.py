@@ -175,6 +175,20 @@ class TestSuite423(RepoTestSuite):
             )
         )
 
+    def add_report_check(self, dir_path, report, regex, name, error_msg):
+        """Check that a report written by a build rule (e.g. work/synth_utilization.rpt)
+        matches regex. Add it after the makefile rule that writes the report."""
+        self.add_build_test(
+            repo_test.FileRegexCheck(
+                self,
+                f"{dir_path}/{report}",
+                regex,
+                name,
+                error_msg=error_msg,
+                error_on_match=False,
+            )
+        )
+
     def add_required_files(
         self, file_list, check_files_not_tracked=False, check_tracked_files=False
     ):
