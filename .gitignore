@@ -1,5 +1,10 @@
 # global class .gitignore file
 
+# Everything the build rules generate goes in each design's work/ directory
+work/
+# Python environment created by `make passoff_check`
+.venv/
+
 # Vivado ignores
 vivado*.jou
 vivado*.log
