@@ -16,6 +16,8 @@ required_files = [
     "regfile.sv",
     "sim.tcl",
     "regfile_schematic.png",
+    "regfile_top/datapath.sv",
+    "regfile_top/program.s",
 ]
 
 
@@ -35,6 +37,10 @@ def main():
                             r"\|\s*Register as Flip Flop\s*\|\s*\d{1,3}\s*\|",
                             "Distributed RAM: fewer than 1000 flip-flops",
                             "Your register file uses 1000 or more flip-flops: its registers were built from flip-flops, not distributed RAM (see 'Register as Flip Flop' in work/synth_utilization.rpt)")
+    # Exercise 4: the single-step processor
+    tester.add_testbench_rule("regfile_top", ["datapath.sv"])
+    tester.add_makefile_rule("synth", "regfile_top", [], ["work/synth.log", "work/synth.dcp"])
+    tester.add_makefile_rule("implement", "regfile_top", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])
     tester.run_tests()
     tester.exit_with_status()
 

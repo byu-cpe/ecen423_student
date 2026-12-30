@@ -16,6 +16,8 @@ SV_FILES = regfile.sv
 # Out-of-context synthesis: the register file has more ports than the board
 # has pins, and it is a building block, not a top-level design.
 SYNTH_OOC = 1
+# The single-step processor (Exercise 4) is a design of its own below this one.
+SUBDESIGNS = regfile_top
 
 include $(REPO_PATH)/resources/common.mk
 
