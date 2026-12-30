@@ -13,10 +13,9 @@
 *   a decoder like this one for your processor in a later lab.
 *
 *   Supported instructions (supported = 1):
-*     R-type (opcode 0110011): add sub and or xor sll srl sra slt
-*     I-type (opcode 0010011): addi andi ori xori slti slli srli srai
-*   Every other instruction gives supported = 0, including sltu and sltiu,
-*   which need an unsigned compare in the ALU.
+*     R-type (opcode 0110011): add sub and or xor sll srl sra slt sltu
+*     I-type (opcode 0010011): addi andi ori xori slti sltiu slli srli srai
+*   Every other instruction gives supported = 0.
 *
 *   The ALU operation codes are the ones from the ALU lab.
 *
@@ -43,6 +42,7 @@ module decoder (
     localparam logic [3:0] ALU_ADD = 4'b0010;
     localparam logic [3:0] ALU_SUB = 4'b0110;
     localparam logic [3:0] ALU_LT  = 4'b0111;
+    localparam logic [3:0] ALU_LTU = 4'b1011;
     localparam logic [3:0] ALU_SRL = 4'b1000;
     localparam logic [3:0] ALU_SLL = 4'b1001;
     localparam logic [3:0] ALU_SRA = 4'b1010;
@@ -76,7 +76,7 @@ module decoder (
                             else if (funct7 == FUNCT7_ALT) begin alu_op = ALU_SUB; supported = 1'b1; end
                     3'b001: if (funct7 == FUNCT7_0) begin alu_op = ALU_SLL; supported = 1'b1; end
                     3'b010: if (funct7 == FUNCT7_0) begin alu_op = ALU_LT; supported = 1'b1; end
-                    3'b011: ;   // sltu: not supported
+                    3'b011: if (funct7 == FUNCT7_0) begin alu_op = ALU_LTU; supported = 1'b1; end
                     3'b100: if (funct7 == FUNCT7_0) begin alu_op = ALU_XOR; supported = 1'b1; end
                     3'b101: if (funct7 == FUNCT7_0) begin alu_op = ALU_SRL; supported = 1'b1; end
                             else if (funct7 == FUNCT7_ALT) begin alu_op = ALU_SRA; supported = 1'b1; end
@@ -91,7 +91,7 @@ module decoder (
                     3'b000: begin alu_op = ALU_ADD; supported = 1'b1; end   // addi
                     3'b001: if (funct7 == FUNCT7_0) begin alu_op = ALU_SLL; supported = 1'b1; end   // slli
                     3'b010: begin alu_op = ALU_LT; supported = 1'b1; end    // slti
-                    3'b011: ;   // sltiu: not supported
+                    3'b011: begin alu_op = ALU_LTU; supported = 1'b1; end   // sltiu
                     3'b100: begin alu_op = ALU_XOR; supported = 1'b1; end   // xori
                     3'b101: if (funct7 == FUNCT7_0) begin alu_op = ALU_SRL; supported = 1'b1; end   // srli
                             else if (funct7 == FUNCT7_ALT) begin alu_op = ALU_SRA; supported = 1'b1; end   // srai

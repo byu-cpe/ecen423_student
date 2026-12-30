@@ -1,8 +1,8 @@
 # program.s: the program for the single-step processor (regfile_top).
 #
 # Supported instructions:
-#   R-type: add sub and or xor sll srl sra slt
-#   I-type: addi andi ori xori slti slli srli srai
+#   R-type: add sub and or xor sll srl sra slt sltu
+#   I-type: addi andi ori xori slti sltiu slli srli srai
 # Pseudo-instructions that become one of these also work (for example
 # mv, not, neg, nop, and li with a value from -2048 to 2047).
 #

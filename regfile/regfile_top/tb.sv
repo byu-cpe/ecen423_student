@@ -27,11 +27,12 @@ module tb ();
     localparam logic [3:0] ALU_ADD = 4'b0010;
     localparam logic [3:0] ALU_SUB = 4'b0110;
     localparam logic [3:0] ALU_LT  = 4'b0111;
+    localparam logic [3:0] ALU_LTU = 4'b1011;
     localparam logic [3:0] ALU_SRL = 4'b1000;
     localparam logic [3:0] ALU_SLL = 4'b1001;
     localparam logic [3:0] ALU_SRA = 4'b1010;
     localparam logic [3:0] ALU_XOR = 4'b1101;
-    localparam logic [3:0] OPS[9] = '{ALU_AND, ALU_OR, ALU_ADD, ALU_SUB, ALU_LT,
+    localparam logic [3:0] OPS[10] = '{ALU_AND, ALU_OR, ALU_ADD, ALU_SUB, ALU_LT, ALU_LTU,
                                       ALU_SRL, ALU_SLL, ALU_SRA, ALU_XOR};
 
     logic clk = 0;
@@ -66,6 +67,7 @@ module tb ();
             ALU_ADD: return a + b;
             ALU_SUB: return a - b;
             ALU_LT:  return {31'b0, $signed(a) < $signed(b)};
+            ALU_LTU: return {31'b0, a < b};
             ALU_SRL: return a >> b[4:0];
             ALU_SLL: return a << b[4:0];
             ALU_SRA: return $unsigned($signed(a) >>> b[4:0]);
@@ -80,8 +82,10 @@ module tb ();
             ALU_AND: n = "and";  ALU_OR:  n = "or";   ALU_ADD: n = "add";
             ALU_SUB: n = "sub";  ALU_LT:  n = "slt";  ALU_SRL: n = "srl";
             ALU_SLL: n = "sll";  ALU_SRA: n = "sra";  ALU_XOR: n = "xor";
+            ALU_LTU: n = "sltu";
             default: n = "???";
         endcase
+        if (imm && op == ALU_LTU) return "sltiu";
         return imm ? {n, "i"} : n;
     endfunction
 
@@ -152,7 +156,7 @@ module tb ();
         $display("[%0t ns] 3. 400 R-type and I-type instructions", $time);
         for (int n = 0; n < 400; n++) begin
             r = next_rand();
-            op = OPS[r[3:0] % 9];
+            op = OPS[r[3:0] % 10];
             use_imm = r[4] && op != ALU_SUB;     // there is no subi
             imm = imm12(next_rand());
             // Shift immediates are 5 bits (srai also sets bit 10)

@@ -14,8 +14,8 @@
 *   the seven-segment display and the LEDs.
 *
 *   Supported instructions:
-*     R-type: add sub and or xor sll srl sra slt
-*     I-type: addi andi ori xori slti slli srli srai
+*     R-type: add sub and or xor sll srl sra slt sltu
+*     I-type: addi andi ori xori slti sltiu slli srli srai
 *
 *   User interface:
 *     btnu  Reset: go back to the first instruction and set a0 (x10) to the

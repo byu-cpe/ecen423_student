@@ -15,7 +15,7 @@
 //   - Test n (n = 0, 1, 2, ...) applies its inputs at 100 + 10*n ns and prints the
 //     result 5 ns later, so test n is printed at 105 + 10*n ns.
 //   - The fixed vectors below are applied to each operation in turn (AND, OR, ADD,
-//     SUB, LT, SRL, SLL, SRA, XOR), then NUM_PSEUDO_RANDOM_TESTS rounds of
+//     SUB, LT, LTU, SRL, SLL, SRA, XOR), then NUM_PSEUDO_RANDOM_TESTS rounds of
 //     pseudo-random operands (a fixed xorshift sequence, not $urandom) on every
 //     operation.
 
@@ -73,7 +73,8 @@ module tb #(int NUM_PSEUDO_RANDOM_TESTS=25)();
         OR   = 4'b0001,
         ADD  = 4'b0010,
         SUB  = 4'b0110,
-        LT   = 4'b0111,        
+        LT   = 4'b0111,
+        LTU  = 4'b1011,
         SRL  = 4'b1000,
         SLL  = 4'b1001,
         SRA  = 4'b1010,
@@ -81,7 +82,7 @@ module tb #(int NUM_PSEUDO_RANDOM_TESTS=25)();
     } aluop_t;
 
     // The operations in the order they are tested
-    aluop_t test_ops [] = '{AND, OR, ADD, SUB, LT, SRL, SLL, SRA, XOR};
+    aluop_t test_ops [] = '{AND, OR, ADD, SUB, LT, LTU, SRL, SLL, SRA, XOR};
 
     // ALU operation type constants
     localparam aluop_t ALUOP_AND = AND;
@@ -89,6 +90,7 @@ module tb #(int NUM_PSEUDO_RANDOM_TESTS=25)();
     localparam aluop_t ALUOP_ADD = ADD;
     localparam aluop_t ALUOP_SUB = SUB;
     localparam aluop_t ALUOP_LT = LT;
+    localparam aluop_t ALUOP_LTU = LTU;
     localparam aluop_t ALUOP_SRL = SRL;
     localparam aluop_t ALUOP_SLL = SLL;
     localparam aluop_t ALUOP_SRA = SRA;
@@ -243,6 +245,7 @@ module tb #(int NUM_PSEUDO_RANDOM_TESTS=25)();
                     ALUOP_ADD: expected_result = op1 + op2;
                     ALUOP_SUB: expected_result = op1 - op2;
                     ALUOP_LT: expected_result = ($signed(op1) < $signed(op2)) ? 32'd1 : 32'd0;
+                    ALUOP_LTU: expected_result = (op1 < op2) ? 32'd1 : 32'd0;
                     ALUOP_SRL: expected_result = op1 >> op2[4:0]; 
                     ALUOP_SLL: expected_result = op1 << op2[4:0]; 
                     ALUOP_SRA: expected_result = $unsigned($signed(op1) >>> op2[4:0]); 
