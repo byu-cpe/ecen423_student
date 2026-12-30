@@ -19,7 +19,7 @@ required_files = [
     "sim.tcl",
     "calc/calc.sv",
     "calc/sim.tcl",
-    "calc/basys3.xdc",
+    "calc/calc.xdc",
 ]
 
 

@@ -14,5 +14,7 @@ SV_FILES = calc.sv \
 # Simulation uses a short debounce time (4 clock cycles) so a button press only
 # needs to last a few cycles; synthesis keeps the 5 ms default for the board.
 SIM_PARAMS = DEBOUNCE_CYCLES=4
+# Your pin constraints file: a copy of resources/Basys-3_323.xdc, renamed calc.xdc
+XDC_FILE = calc.xdc
 
 include $(REPO_PATH)/resources/common.mk
