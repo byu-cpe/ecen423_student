@@ -9,6 +9,7 @@ from datetime import datetime
 
 import git
 from mytypes import ResultType
+import lab_dates
 import repo_test
 from repo_test_suite import RepoTestSuite
 
@@ -420,8 +421,9 @@ def build_test_suite_423(assignment_path, max_repo_files=20, start_date=None):
     """A helper function used by 'main' functions to build a test suite based on command line arguments.
     assignment_name: the name of the assignment used for taggin (e.g. 'lab01')
     max_repo_files: the maximum number of files allowed in the lab directory of the repository
-    start_date: the date when the lab officialy starts (used to prevent early submissions and to enforce startercode updating)
-       This parameter is a string and is in the format "MM/DD/YYYY". If no parameter is given, None is used.
+    start_date: the date when the lab officially starts, "MM/DD/YYYY" (the student must have merged the
+       starter code changes made up to this date). If not given, it is looked up by the lab directory's
+       name in lab_dates.py, which is generated from the course schedule; labs not listed there get None.
     """
     assert isinstance(
         assignment_path, pathlib.Path
@@ -476,6 +478,8 @@ def build_test_suite_423(assignment_path, max_repo_files=20, start_date=None):
         summary_log_filename = args.log
 
     # Create datetime object for starter code check if date is given
+    if start_date is None:
+        start_date = lab_dates.LAB_DATES.get(assignment_path.name, {}).get("start")
     if start_date is not None:
         start_date = datetime.strptime(start_date, "%m/%d/%Y")
 

@@ -24,7 +24,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/06/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path)
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule(".", ["alu.sv"])
     tester.add_testbench_rule("calc", ["calc.sv"])

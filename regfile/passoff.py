@@ -22,7 +22,7 @@ required_files = [
 
 
 def main():
-    tester = test_suite_423.build_test_suite_423(assignment_path, start_date="01/13/2027")
+    tester = test_suite_423.build_test_suite_423(assignment_path)
     tester.add_required_tracked_files(required_files)
     tester.add_testbench_rule(".", ["regfile.sv"])
     tester.add_makefile_rule("synth", ".", ["regfile.sv"], ["work/synth.log", "work/synth.dcp", "work/synth_utilization.rpt"])
