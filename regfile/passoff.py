@@ -17,7 +17,7 @@ required_files = [
     "sim.tcl",
     "regfile_schematic.png",
     "regfile_top/datapath.sv",
-    "regfile_top/program.s",
+    "regfile_top/absolute.s",
 ]
 
 
@@ -39,8 +39,9 @@ def main():
                             "Your register file uses 1000 or more flip-flops: its registers were built from flip-flops, not distributed RAM (see 'Register as Flip Flop' in work/synth_utilization.rpt)")
     # Exercise 4: the single-step processor
     tester.add_testbench_rule("regfile_top", ["datapath.sv"])
-    tester.add_makefile_rule("synth", "regfile_top", [], ["work/synth.log", "work/synth.dcp"])
-    tester.add_makefile_rule("implement", "regfile_top", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])
+    # Build the bitstream with your absolute.s (the TAs download it)
+    tester.add_makefile_rule("synth PROGRAM=absolute", "regfile_top", [], ["work/synth.log", "work/synth.dcp"])
+    tester.add_makefile_rule("implement PROGRAM=absolute", "regfile_top", ["work/synth.dcp"], ["work/implement.log", "work/design.bit", "work/implement.dcp", "work/utilization.rpt"])
     tester.run_tests()
     tester.exit_with_status()
 

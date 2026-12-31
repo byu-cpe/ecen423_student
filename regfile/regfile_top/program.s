@@ -1,4 +1,9 @@
-# program.s: the program for the single-step processor (regfile_top).
+# program.s: an example program for the single-step processor (regfile_top).
+#
+# Write each of your own programs in a new file (for example absolute.s; copy
+# this one to start) and build it with PROGRAM set to its name:
+#   make download PROGRAM=absolute
+# Plain `make download` builds this program.
 #
 # Supported instructions:
 #   R-type: add sub and or xor sll srl sra slt sltu

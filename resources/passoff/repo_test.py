@@ -641,7 +641,8 @@ class MakeTest(RepoTest):
                     return self.error_result()
 
         # Run the rule
-        cmd = ["make", self.make_rule]
+        # The rule may name variables too ("implement PROGRAM=absolute")
+        cmd = ["make", *self.make_rule.split()]
         # Get a temporary file for the make output using tempfile module
         make_return_val = self.execute_command(cmd)
 
