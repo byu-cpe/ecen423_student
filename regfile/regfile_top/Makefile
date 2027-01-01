@@ -29,8 +29,9 @@ PROGRAM ?= program
 ASM_FILES = $(PROGRAM).s
 SYNTH_PARAMS = PROGRAM_FILE=$(PROGRAM)_text.mem
 
-# Short debounce for simulation; synthesis keeps the 5 ms default for the board.
-SIM_PARAMS = DEBOUNCE_CYCLES=4
+# Simulation loads the same program as synthesis, with a short debounce;
+# synthesis keeps the 5 ms default for the board.
+SIM_PARAMS = DEBOUNCE_CYCLES=4 PROGRAM_FILE=$(PROGRAM)_text.mem
 # tb.sv tests the datapath alone, so it takes no parameters.
 SIM_TB_PARAMS =
 
