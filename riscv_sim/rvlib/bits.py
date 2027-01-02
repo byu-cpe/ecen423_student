@@ -1,7 +1,7 @@
 """Helpers for working with 32-bit values in Python (provided).
 
 Python integers never overflow and have no fixed width, so a simulator has
-to keep every value to 32 bits itself. In this package a register value is
+to keep every value to 32 bits itself. In this lab a register value is
 always stored as an *unsigned* integer from 0 to 2**32 - 1. Convert to a
 signed value only when an instruction needs one (for example slt or blt).
 """

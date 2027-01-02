@@ -1,59 +1,72 @@
 # Python Instruction Set Simulator lab. Run these in this directory.
-# Your simulator is the rvsim package at the top of your repository
-# (../rvsim); these rules run it from there.
+# You write sim.py: start it with   cp sim_template.py sim.py
+# rvlib/, test_sim.py and sim_template.py are provided (don't change them).
 #
-#   make test_alu       Exercise 1 tests (alu.py, regfile.py)
-#   make test_decode    Exercise 2 tests (decode.py)
-#   make test_cpu       Exercise 3 tests (Cpu.execute: compares with RARS)
-#   make test           all of the tests          -> work/test.log
+#   make test1          Exercise 1 tests: alu()
+#   make test2          Exercise 2 tests: decode() and disassemble()
+#   make test3          Exercise 3 tests: step()
+#   make test           all of the tests                      -> work/test.log
 #   make run PROG=fib   run fib.s on your simulator and print the registers
-#   make trace PROG=fib    ... and print every instruction as it runs
-#   make check PROG=fib    compare your simulator with RARS on fib.s
+#   make dis PROG=fib   print your disassembly of fib.s
+#   make trace PROG=fib    write one line per instruction     -> work/fib.trace
+#   make check PROG=fib    compare your results with RARS
+#   make check_dis PROG=fib   compare your disassembly with RARS
 #   make benchmarks     instruction mix of fib, sort and strings -> work/benchmarks.txt
 #   make passoff_check / passoff_submit / clean
 #
 # PROG can be any program in this directory, including your own. You can
-# also run the simulator yourself from the top of the repository:
-#   python3 -m rvsim riscv_sim/fib.s --trace --mix
+# also run the simulator yourself:  python3 sim.py fib.s --mix
 
 MAKEFLAGS += --no-builtin-rules
 .SUFFIXES:
 PROG ?= fib
-SIM = cd .. && python3 -m rvsim
-UNITTEST = cd .. && python3 -m unittest -v
+SIM = python3 sim.py
+UNITTEST = python3 -m unittest -v
 BENCHMARKS = fib sort strings
 
 work:
 	mkdir -p work
 
-test_alu:
-	$(UNITTEST) rvsim.tests.test_alu
+test1: sim.py
+	$(UNITTEST) test_sim.TestExercise1ALU
 
-test_decode:
-	$(UNITTEST) rvsim.tests.test_decode
+test2: sim.py
+	$(UNITTEST) test_sim.TestExercise2Decode test_sim.TestExercise2Disassemble
 
-test_cpu:
-	$(UNITTEST) rvsim.tests.test_cpu
+test3: sim.py
+	$(UNITTEST) test_sim.TestExercise3ALU test_sim.TestExercise3LoadsStores test_sim.TestExercise3Branches \
+	  test_sim.TestExercise3Jumps test_sim.TestExercise3Ecall test_sim.TestExercise3Programs
 
-test: | work
-	@( $(UNITTEST) rvsim.tests.test_alu rvsim.tests.test_decode rvsim.tests.test_cpu ) > work/test.log 2>&1; \
-	  status=$$?; cat work/test.log; exit $$status
+test: sim.py | work
+	@$(UNITTEST) test_sim > work/test.log 2>&1; status=$$?; cat work/test.log; exit $$status
 
-run: $(PROG).s
-	$(SIM) riscv_sim/$(PROG).s
+run: sim.py $(PROG).s
+	$(SIM) $(PROG).s
 
-trace: $(PROG).s
-	$(SIM) riscv_sim/$(PROG).s --trace
+dis: sim.py $(PROG).s
+	$(SIM) $(PROG).s --disassemble
 
-check: $(PROG).s
-	$(SIM) riscv_sim/$(PROG).s --check
+trace: sim.py $(PROG).s | work
+	$(SIM) $(PROG).s --trace work/$(PROG).trace
+	@echo "Trace written to work/$(PROG).trace"
 
-benchmarks: $(addsuffix .s,$(BENCHMARKS)) | work
+check: sim.py $(PROG).s
+	$(SIM) $(PROG).s --check
+
+check_dis: sim.py $(PROG).s
+	$(SIM) $(PROG).s --disassemble --check
+
+benchmarks: sim.py $(addsuffix .s,$(BENCHMARKS)) | work
 	@rm -f work/benchmarks.txt
 	@for b in $(BENCHMARKS); do \
 	  echo "== $$b" | tee -a work/benchmarks.txt; \
-	  ( $(SIM) riscv_sim/$$b.s --mix | sed -n '/instructions$$/p; /^class/,$$p' ) | tee -a work/benchmarks.txt; \
+	  ( $(SIM) $$b.s --mix | sed -n '/instructions$$/p; /^class/,$$p' ) | tee -a work/benchmarks.txt; \
 	done
+
+# Your simulator, before you have started it
+sim.py:
+	@echo "Error: sim.py not found. Start your simulator from the template:"
+	@echo "    cp sim_template.py sim.py"; exit 1
 
 # A program that doesn't exist yet
 %.s:
@@ -61,9 +74,9 @@ benchmarks: $(addsuffix .s,$(BENCHMARKS)) | work
 
 clean:
 	rm -rf work
-	find ../rvsim -name __pycache__ -type d -prune -exec rm -rf {} +
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
-.PHONY: test_alu test_decode test_cpu test run trace check benchmarks
+.PHONY: test1 test2 test3 test run dis trace check check_dis benchmarks
 
 ################################ Pass-off rules ################################
 # The first run creates a Python environment (../.venv) with the packages the

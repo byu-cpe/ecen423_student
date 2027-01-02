@@ -14,10 +14,7 @@ import test_suite_423
 assignment_path = pathlib.Path(__file__).resolve().parent
 
 required_files = [
-    "../rvsim/alu.py",
-    "../rvsim/regfile.py",
-    "../rvsim/decode.py",
-    "../rvsim/cpu.py",
+    "sim.py",
 ]
 
 
